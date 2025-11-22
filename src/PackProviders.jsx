@@ -1,25 +1,34 @@
 import React from "react";
 import { TooltipProvider } from "./contexts/ToolTipProvider";
-import { ThemeProvider } from "./contexts/ThemeProvider"; // your ThemeProvider that applies CSS vars
-import { DarkModeProvider, useDarkMode } from "./contexts/DarkModeProvider"; // if you have it
-import { lightTheme, darkTheme,baseTheme } from "./styles/Themes"
+import { DarkModeProvider } from "./contexts/DarkModeProvider";
+import { AlertMenuProvider } from "./contexts/AlertMenuProvider";
+import { ModalMenuProvider } from "./contexts/ModalProvider";
+import { AppThemeProvider } from "./contexts/AppThemeProvider";
 
-function InnerThemeWrapper({ children }) {
-const { darkMode: isDark } = useDarkMode();
-  const theme = {
-    ...baseTheme,
-    ...(isDark ? darkTheme : lightTheme),
-  };
+// Optional: user can supply partial theme overrides
+const userTheme = {
+  base: {
+    "--border-radius": "4px",
+    "--padding-small": "12px",
+  },
+  light: {
+    "--bg": "#FFFAF0",
+  },
+  dark: {
+    "--bg": "#111111",
+  },
+};
 
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
-}
-
-export function PackageProviders({ children }) {
+export function TwoOfEveryLib({ children }) {
   return (
     <DarkModeProvider>
-      <TooltipProvider>
-        <InnerThemeWrapper>{children}</InnerThemeWrapper>
-      </TooltipProvider>
+      <AppThemeProvider userThemes={userTheme}>
+        <AlertMenuProvider>
+          <ModalMenuProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </ModalMenuProvider>
+        </AlertMenuProvider>
+      </AppThemeProvider>
     </DarkModeProvider>
   );
 }

@@ -1,11 +1,12 @@
-import React, { useEffect } from "react";
+// ThemeInjector.js
+import { useEffect } from "react";
 
-export function ThemeProvider({ theme, children }) {
+export function ThemeInjector({ theme }) {
   useEffect(() => {
     for (const key in theme) {
       document.documentElement.style.setProperty(key, theme[key]);
     }
   }, [theme]);
 
-  return <>{children}</>;
+  return null; // no UI
 }

@@ -1,71 +1,92 @@
 import React, { useRef, useEffect, useState } from "react";
 import clsx from "clsx";
-import styles from "./styles/ScrollableVerticalView.module.scss";
-import ProgressBar from "../Widgets/ProgressBar";
+import styles from "./styles/VerticalScrollContainer.module.scss"
+import ProgressBar from "../UI/ProgressBar.jsx";
+import { useScreenSize } from "../../contexts/ScreenSizeProvider.jsx";
+import TrackedGradientBG from "../Containers/Decorations/TrackedGradientBg.jsx";
+import { useAppTheme } from "../../contexts/AppThemeProvider.jsx";
+import ParticleBackground from "../Containers/Decorations/ParticlesBg.jsx";
+import { useThemeVar } from "../../hooks/useThemeVar..jsx";
+import { FaLaptopHouse } from "react-icons/fa";
 
-export const VerticalScrollSection = ({ Header, children, sticky, narrow,color="bg",index,isFirst,mobile,CustomBgComponent }) => {
-
+export const Section = ({
+  Header,
+  children,
+  sticky,
+  narrow,
+  color = "bg",
+  index,
+  isFirst,
+}) => {
+  const { getColor } = useAppTheme();
+  const screenSize = useScreenSize();
   const headerClass = clsx(styles.sectionHeaderContainer, {
     [styles.stickyHeader]: sticky,
     [styles.narrow]: narrow,
-
   });
 
   const contentClass = clsx(styles.sectionContent, {
     [styles.narrow]: narrow,
-});
+  });
 
+  const displaycolor = () => {
+    if (color) {
+      if (color === "bg") return "";
+      if (color === "l2") return getColor("--bg-l2");
+      if (color === "l1") return getColor("--bg-l1");
+      if (color === "l3") return getColor("--bg-l3");
+      if (color === "dark") return useThemeVar("--bg");
 
-
-
-  const displaycolor = () => { 
-    if (color) { 
-      if (color === "bg") return ""
-      if (color === "dark" ) return baseTheme["--darkbg"]
-      if (color === "accent" ) return 2
+      if (color === "accent") return 2;
     }
-    return color
-    }
-  
+    return color;
+  };
+
   return (
-<section 
-  className={`${styles.section} ${isFirst && styles.growFirst} ${mobile && styles.desktop}`} 
-  style={{ background:displaycolor()}}
->
+    <section
+      className={`${styles.section} ${isFirst && styles.growFirst} ${screenSize !== "sm" && styles.desktop}`}
+      style={{ background: displaycolor() }}
+    >
+      {/* <h1>tewst {isFirst ? "YES" : " NO" }</h1> */}
+      {displaycolor() === "gradient" && (
+        <div className={styles.sectionGradContainer}>
+          {/* <h1>test</h1> */}
 
-{/* <h1>tewst {isFirst ? "YES" : " NO" }</h1> */}
-    {displaycolor() === "custom" &&  
-
-    <div className={styles.sectionGradContainer}>
-      {/* <h1>test</h1> */}
-      <CustomBgComponent/>
-{/* <TrackedGradientBG/> */}
-    </div>}
-      <div className={styles.sectionContent}>
-      {Header && (
-        <div className={headerClass}>
-          <div className={`${styles.headerContentContainer} ${mobile&& styles.mobile}`}>
-            <Header />
-          </div>
+          <TrackedGradientBG />
         </div>
       )}
-      <div className={contentClass}>{children}</div>
 
+        {displaycolor() === "particles" && (
+            <div className={styles.sectionGradContainer}>
+                {/* <h1>test</h1> */}
+
+                <Particles />
+            </div>
+        )}
+      <div className={styles.sectionContent}>
+        {Header && (
+          <div className={headerClass}>
+            <div
+              className={`${styles.headerContentContainer} ${screenSize === "sm" && styles.mobile}`}
+            >
+              <Header />
+            </div>
+          </div>
+        )}
+        <div className={contentClass}>{children}</div>
       </div>
     </section>
   );
 };
 
-export const VerticalScroll = ({
+export const ScrollableVerticalView = ({
   children,
   trackVelocity = true,
   trackScrollPercent,
   staggerStart = false,
   alignCenter = false,
-  padTopForNavDesktop = false,
-  padTopForNavMobile = false,
-  mobile,
-  handleNavTransparency
+  isStaggeredForNav = false,
+  useIsMenuFloatingMobile = false,
 }) => {
   const scrollRef = useRef(null);
   const [normalizedVelocity, setNormalizedVelocity] = useState(0);
@@ -73,25 +94,8 @@ export const VerticalScroll = ({
   const [scrollPercent, setScrollPercent] = useState(0);
 
 
+  const screenSize = useScreenSize();
   const MAX_SCROLL_VELOCITY = 3000;
-
-
-
-
-useEffect(() => {
-  // console.log(scrollPerscent)
-  if (handleNavTransparency) { 
-  if (scrollPercent > 0.4) {
-    // console.log("1")
-    handleNavTransparency(true);
-  } else {
-        // console.log("2")
-    handleNavTransparency(false);
-  }
-  }
-
-}, [scrollPercent]);
-
 
 
   useEffect(() => {
@@ -133,38 +137,34 @@ useEffect(() => {
     return () => el?.removeEventListener("scroll", handleScroll);
   }, [trackVelocity, trackScrollPercent]);
 
- const containerClass = clsx(
-  styles.scrollContainer,
-mobile && styles.padBottomForMobileFriendliness,
-  trackVelocity
-    ? styles.scrollContainerVelocity
-    : styles.scrollContainerBounce,
-  !mobile && padTopForNavDesktop && styles.paddedforNavBarDesktop,
-mobile && !padTopForNavMobile && styles.paddedforNavBarMobile,
-  alignCenter && styles.alignCenter 
-);
+  const containerClass = clsx(
+    styles.scrollContainer,
+    screenSize === "sm" && styles.padBottomForMobileFriendliness,
+    trackVelocity
+      ? styles.scrollContainerVelocity
+      : styles.scrollContainerBounce,
+    screenSize !== "sm" && !isStaggeredForNav && styles.paddedforNavBarDesktop,
+    screenSize === "sm" && isMenuFloatingMobile && styles.paddedforNavBarMobile,
+    alignCenter && styles.alignCenter,
+  );
 
-const enhancedChildren = React.Children.map(children, (child, index) => {
-  if (!React.isValidElement(child)) return child;
-const originalSticky = child.props.sticky;
-  const isSection = child.type?.name === "Section";
-  return isSection
-    ? React.cloneElement(child, {
-        sticky: originalSticky,
-        narrow: child.props.narrow,
-        index,
-        isFirst: index === 0, 
-      })
-    : child;
-});
-
+  const enhancedChildren = React.Children.map(children, (child, index) => {
+    if (!React.isValidElement(child)) return child;
+    const originalSticky = child.props.sticky;
+    const isSection = child.type?.name === "Section";
+    return isSection
+      ? React.cloneElement(child, {
+          sticky: originalSticky,
+          narrow: child.props.narrow,
+          index,
+          isFirst: index === 0,
+        })
+      : child;
+  });
 
   return (
     <div ref={scrollRef} className={containerClass}>
-   
-
-
-
+  
       {trackScrollPercent && (
         <div className={styles.progressBarOverlay}>
           <ProgressBar
@@ -178,19 +178,15 @@ const originalSticky = child.props.sticky;
           {/* {scrollPercent} */}
         </div>
       )}
-      <div 
-      className={clsx(
-    styles.contentColumn,
-    alignCenter && styles.alignCenter
-  )}
-  >
+      <div
+        className={clsx(
+          styles.contentColumn,
+          alignCenter && styles.alignCenter,
+        )}
+      >
         {staggerStart && <div className={styles.staggerSpacer} />}
         {enhancedChildren}
       </div>
-    
     </div>
   );
 };
-
-
-

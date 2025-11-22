@@ -5,8 +5,8 @@ import { useState } from "react";
 import { useCallback } from "react";
 import { TestComponent } from "./components/UI/TestComponent";
 import {
-  VerticalScroll,
-  VerticalScrollSection,
+  ScrollableVerticalView,
+  Section,
 } from "./components/ScrollContainers/VerticalView";
 import text from "./data/HowTo.json";
 import { TypeWriterHeader } from "./components/Widgets/TypeWriterHeader";
@@ -16,7 +16,7 @@ import AllText from "./data/SamplePage.json";
 import RadioText from "./data/Radio.json";
 
 import { RenderSample } from "./components/Widgets/RenderSample";
-import { CollapsableContainer } from "./components/UI/CollapsableContainer";
+import { StandardCollapsableRow } from "./components/UI/StandardCollapsableRow";
 import { StandardRadioButtons } from "./components/UI/StandardRadioButton";
 import { SnippetCode } from "./components/Snippets/CodeSnippet";
 import PageDots from "./components/Widgets/PageDotIndicator";
@@ -52,8 +52,8 @@ const handleChange = useCallback((setter) => (value) => {
 
   return (
     <>
-      <VerticalScroll trackScrollPercent staggerStart>
-        <VerticalScrollSection sticky
+      <ScrollableVerticalView trackScrollPercent staggerStart>
+        <Section sticky
           Header={() => (
             <StandardHeaderDesktop
               title={"This is a the top header"}
@@ -85,9 +85,9 @@ const handleChange = useCallback((setter) => (value) => {
             </p>
 
 
-        </VerticalScrollSection>
+        </Section>
 
-        <VerticalScrollSection
+        <Section
           Header={() => (
             <StandardHeaderDesktop
               title={"Basic UI Lib Items:"}
@@ -107,9 +107,9 @@ const handleChange = useCallback((setter) => (value) => {
           <SnippetCode content={AllText.themeCodeBaseExample} />
 
           <TestComponent />
-        </VerticalScrollSection>
+        </Section>
 
-       <VerticalScrollSection
+       <Section
           Header={() => (
             <StandardHeaderDesktop
               title={"Toggles"}
@@ -155,8 +155,8 @@ We can also wrap toggles to use global contexts i.e.
 
 <DarkModeWrapper/>
 
-        </VerticalScrollSection>
-        <VerticalScrollSection
+        </Section>
+        <Section
         sticky
           Header={() => (
             <StandardHeaderDesktop
@@ -255,12 +255,12 @@ We can also wrap toggles to use global contexts i.e.
               icon={getIcon("star")}
               callback={() => console.log("featured clicked")}
             />
-            <CollapsableContainer title="Usage">
+            <StandardCollapsableRow title="Usage">
               <RenderSample data={ButtonText} />
-            </CollapsableContainer>
+            </StandardCollapsableRow>
           </div>
-        </VerticalScrollSection>
- <VerticalScrollSection
+        </Section>
+ <Section
           Header={() => (
             <StandardHeaderDesktop
               title={"Buttons"}
@@ -282,8 +282,8 @@ We can also wrap toggles to use global contexts i.e.
   placeholder="Type something..."
 />
 
-        </VerticalScrollSection>
-        <VerticalScrollSection
+        </Section>
+        <Section
           Header={() => (
             <StandardHeaderDesktop
               title={"Radio Buttons"}
@@ -319,12 +319,12 @@ We can also wrap toggles to use global contexts i.e.
               tooltip="Choose the model type"
             />
             <h2> {selectedRadio} </h2>
-            <CollapsableContainer title="Radio Usage">
+            <StandardCollapsableRow title="Radio Usage">
               <RenderSample data={RadioText} />
-            </CollapsableContainer>
+            </StandardCollapsableRow>
           </div>
-        </VerticalScrollSection>
-        <VerticalScrollSection
+        </Section>
+        <Section
           Header={() => (
             <StandardHeaderDesktop
               title={"Image Handle"}
@@ -347,8 +347,8 @@ We can also wrap toggles to use global contexts i.e.
             alt={"people at a table playing chess or osmething"}
           />
             </div>
-        </VerticalScrollSection>
-        <VerticalScrollSection
+        </Section>
+        <Section
           Header={() => (
             <StandardHeaderDesktop
               title={"Miscellaneous"}
@@ -390,8 +390,8 @@ We can also wrap toggles to use global contexts i.e.
             <p>{AllText["featherdesc"]}</p>
             <SnippetCode content={AllText["featherUsageExample"]} />
           </div>
-        </VerticalScrollSection>
-      </VerticalScroll>
+        </Section>
+      </ScrollableVerticalView>
     </>
   );
 };

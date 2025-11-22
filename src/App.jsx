@@ -1,11 +1,21 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import "./App.css";
-import { PackageProviders } from "./PackProviders";
+import { TwoOfEveryLib } from "./PackProviders";
 import routes from "./routes";
+
+
+const userTheme = {
+  light: {
+    "--bg": "#d59a24ff", // override only background
+  },
+  dark: {
+    "--bg": "#ad6c6cff",
+  },
+};
 
 function App() {
   return (
-    <PackageProviders>
+    <TwoOfEveryLib theme={userTheme}>
       <Router>
         <Routes>
           {routes.map(({ path, element }, i) => (
@@ -13,7 +23,7 @@ function App() {
           ))}
         </Routes>
       </Router>
-    </PackageProviders>
+    </TwoOfEveryLib>
   );
 }
 

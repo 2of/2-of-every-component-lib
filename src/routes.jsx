@@ -1,6 +1,7 @@
 import { ComponentWikiRenderer } from "./WikiPage";
 import { SamplePage } from "./SamplePage";
 import usage from "./usage.json";
+import {ComponentPage} from "./ComponentsPage.jsx";
 
 const routes = [
   {
@@ -8,8 +9,8 @@ const routes = [
     label: "home",
     icon: "home",
     hideDesktop: true,
-    bg: "shapes",
-    element: <ComponentWikiRenderer componentDocs={usage} />,
+    bg: "shapes",    element: <ComponentPage />,
+    // element: <ComponentWikiRenderer componentDocs={usage} />,
     fullscreenDesktop: true,
     fullscreenMobile: true,
   },

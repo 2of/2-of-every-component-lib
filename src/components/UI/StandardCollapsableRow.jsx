@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styles from "./styles/CollapsableSection.module.scss";
 import getIcon from "../../utilities/IconProvider";
 
-export const CollapsableContainer = ({
+export const StandardCollapsableRow = ({
   title,
   children,
   defaultOpen = true,
